@@ -1,6 +1,5 @@
 ---
 page_title: "Immuta Provider"
-subcategory: ""
 description: |-
   Manage Immuta SaaS objects with the documented Immuta APIs.
 ---
@@ -24,9 +23,8 @@ There is one exception. To delete a user, `immuta_user` uses the same request
 as the Immuta UI, because the published API can only disable users. For the
 details, see [`immuta_user`](resources/user.md).
 
-~> This provider is not part of the Immuta product and is not supported by
-Immuta Support. You use it at your own risk. Report
-problems as
+-> This provider is not part of the Immuta product and is not supported by
+Immuta Support. You use it at your own risk. Please report problems as
 [GitHub issues](https://github.com/immuta/terraform-provider-immuta/issues).
 
 ## Example usage

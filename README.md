@@ -4,17 +4,16 @@ Manage your [Immuta](https://www.immuta.com) SaaS tenant as code: domains,
 users and groups, tags and classification, policies, connections and data
 products.
 
-> [!WARNING]
-> **This provider is not part of the Immuta product and is not supported by
-> Immuta Support.** It is provided "as is", without warranty of any kind,
-> under the [Apache 2.0 licence](LICENSE). You use it at your own risk.
+> [!NOTE]
+> This provider is not part of the Immuta product and is not supported by
+> Immuta Support. It is provided "as is", without warranty of any kind, under
+> the [Apache 2.0 licence](LICENSE), and you use it at your own risk. Please
+> report problems as [GitHub issues](#reporting-issues) rather than to Immuta
+> Support.
 >
 > The provider is pre-release, and its behaviour may change between versions.
 > Try it against a non-production tenant first, and review every
 > `terraform plan` before you apply it.
->
-> **Please do not contact Immuta Support about this provider.** Report
-> problems as [GitHub issues](#reporting-issues) instead.
 
 ## Getting started
 
@@ -29,28 +28,15 @@ products.
 
 ### 2. Install the provider
 
-The provider is not published to the Terraform Registry. Install it from
-[GitHub Releases](https://github.com/immuta/terraform-provider-immuta/releases)
-into Terraform's local plugin directory instead:
+The provider is published to the
+[Terraform Registry](https://registry.terraform.io/providers/immuta/immuta)
+as `immuta/immuta`. You do not install it by hand: `terraform init`
+downloads it when your configuration requires it, as shown in step 4.
 
-1. Download the `.zip` asset of the release you want, for example
-   `v0.1.0-alpha`.
-2. Unzip it into the plugin directory for that version:
-
-   ```sh
-   VERSION=0.1.0-alpha   # the release tag without the leading "v"
-   DIR="$HOME/.terraform.d/plugins/registry.terraform.io/immuta/immuta/$VERSION/darwin_arm64"
-
-   mkdir -p "$DIR"
-   unzip -o ~/Downloads/terraform-provider-immuta_*.zip -d "$DIR"
-
-   # The binary is not signed, so stop macOS from blocking it.
-   xattr -dr com.apple.quarantine "$DIR"
-   ```
-
-If your `~/.terraformrc` already has a `provider_installation` block, add a
-`filesystem_mirror` for `~/.terraform.d/plugins` to it, because Terraform
-only checks that directory automatically when no such block exists.
+Release downloads are built for Linux, macOS, Windows and FreeBSD. They are
+also attached to each
+[GitHub release](https://github.com/immuta/terraform-provider-immuta/releases),
+together with a GPG-signed `SHA256SUMS` file.
 
 ### 3. Configure credentials
 
@@ -84,7 +70,9 @@ For all the provider settings, see the
 ### 4. Write and apply a configuration
 
 Pre-release versions must be pinned exactly, so set `version` to the release
-you installed:
+you want. The
+[Registry page](https://registry.terraform.io/providers/immuta/immuta) lists
+the available versions:
 
 ```terraform
 terraform {
@@ -116,8 +104,7 @@ terraform plan
 terraform apply
 ```
 
-To upgrade, install the new release in the same way, update `version`, and
-run `terraform init -upgrade`.
+To upgrade, update `version` and run `terraform init -upgrade`.
 
 There are more examples in [`examples/`](examples) and a full reference for
 each resource in [`docs/`](docs).
@@ -247,18 +234,12 @@ Each resource page in [`docs/`](docs) lists the endpoints it calls.
   [Not yet supported](#not-yet-supported).
 - **Immuta SaaS only.** The provider has not been tested with self-managed
   Immuta.
-- **Not on the Terraform Registry.** You install the provider by hand, as
-  described in [Getting started](#getting-started).
-- **macOS downloads only.** Release downloads are currently built for Macs
-  with Apple silicon. If you need another platform,
-  [open an issue](#reporting-issues).
 
 ## Reporting issues
 
 Use [GitHub issues](https://github.com/immuta/terraform-provider-immuta/issues)
-to report bugs, ask questions and request features. **Do not raise them
-with Immuta Support**, because this provider is not part of the Immuta
-product and Immuta Support does not cover it.
+to report bugs, ask questions and request features. This provider is not
+part of the Immuta product, so Immuta Support does not cover it.
 
 A useful bug report includes:
 

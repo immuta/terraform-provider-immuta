@@ -175,6 +175,43 @@ It needs no tenant or credentials.
   Required, Optional and Computed semantics without a migration path.
 - **Test behaviour changes.** Every behaviour change needs a test.
 
+## Releasing
+
+Releases are published to the
+[Terraform Registry](https://registry.terraform.io/providers/immuta/immuta)
+through GitHub Releases. The Release workflow
+(`.github/workflows/release.yml`) uses [GoReleaser](https://goreleaser.com/)
+(`.goreleaser.yml`) to build a zip for each platform, plus a `SHA256SUMS`
+file signed with GPG and the `terraform-registry-manifest.json`. The Registry
+picks the release up through its GitHub webhook, usually within a few minutes.
+
+To release, start the workflow in one of two ways:
+
+- **From GitHub (preferred):** go to **Actions > Release > Run workflow**,
+  choose the default branch and enter a version such as `0.1.0-alpha.1`. The
+  workflow creates the `v0.1.0-alpha.1` tag on the latest commit, then builds
+  and publishes the release.
+- **From your machine:** run `make release`, which prompts for the version,
+  then creates and pushes the tag. Pushing the tag starts the workflow.
+
+Versions must follow [semantic versioning](https://semver.org/). Versions
+with a suffix, such as `0.1.0-alpha.1`, are published as pre-releases. Make
+sure CI is green on the commit you release, because the Release workflow does
+not run the tests again.
+
+The workflow needs two repository secrets:
+
+- `GPG_PRIVATE_KEY`: the ASCII-armoured private key. Its public key must be
+  added to the Registry namespace under **User Settings > Signing Keys**. The
+  Registry accepts RSA and DSA keys, not ECC.
+- `PASSPHRASE`: the passphrase of that key.
+
+To check the GoReleaser configuration locally without publishing anything:
+
+```sh
+goreleaser release --snapshot --clean --skip=sign,publish
+```
+
 ## Licence
 
 By contributing, you agree that your contributions are licensed under the
