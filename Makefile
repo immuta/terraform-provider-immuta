@@ -96,6 +96,8 @@ clean:
 help:
 	@grep -E '^## ' $(MAKEFILE_LIST) | sed 's/^## //'
 
+## release: tag a version and push it; .github/workflows/release.yml then
+## builds, signs and publishes the release for the Terraform Registry
 .PHONY: release
 release:
 	@printf "Enter version (e.g. 0.1.0-alpha.1): " && read VERSION; \
@@ -103,45 +105,22 @@ release:
 		echo "Error: version is required"; \
 		exit 1; \
 	fi; \
+	if ! echo "$$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$$'; then \
+		echo "Error: $$VERSION is not a semantic version without a leading v"; \
+		exit 1; \
+	fi; \
 	TAG="v$$VERSION"; \
-	\
-	echo "==> Releasing $(BINARY) $$TAG"; \
-	\
 	if [ -n "$$(git status --porcelain)" ]; then \
 		echo "Error: working tree is not clean. Commit your changes first."; \
 		exit 1; \
 	fi; \
-	\
 	if git rev-parse "$$TAG" >/dev/null 2>&1; then \
 		echo "Error: tag $$TAG already exists"; \
 		exit 1; \
 	fi; \
-	\
-	echo "==> Building provider"; \
-	go build -o ./$(BINARY) . || exit 1; \
-	\
-	echo "==> Preparing release"; \
-	rm -rf ./release; \
-	mkdir -p ./release; \
-	cp ./$(BINARY) ./release/$(BINARY)_v$$VERSION; \
-	\
-	echo "==> Creating archive"; \
-	cd ./release && \
-	zip "$(BINARY)_$$VERSION_darwin_arm64.zip" \
-		"$(BINARY)_v$$VERSION" || exit 1; \
-	cd ..; \
-	\
 	echo "==> Creating Git tag $$TAG"; \
 	git tag "$$TAG" || exit 1; \
-	\
 	echo "==> Pushing Git tag"; \
 	git push origin "$$TAG" || exit 1; \
-	\
-	echo "==> Creating GitHub release"; \
-	gh release create "$$TAG" \
-		"./release/$(BINARY)_$$VERSION_darwin_arm64.zip" \
-		--prerelease \
-		--generate-notes || exit 1; \
-	\
 	echo ""; \
-	echo "Release $$TAG created successfully!"
+	echo "Pushed $$TAG. The Release workflow now builds, signs and publishes it."
